@@ -1,0 +1,45 @@
+name: Publish requested item editor download
+on:
+  push:
+    branches: ['arena/dcab859f-444']
+    paths: ['.github/workflows/publish-item-editor.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: contains(github.event.head_commit.message, '[publish-items-editor-v1]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify tested source and retrieve its exact artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run view 48636246216 --json conclusion,headSha > run.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open('run.json'))
+          assert r['conclusion']=='success'
+          assert r['headSha']=='3f3c18028617bf4b7f0e1e01b68bbe10c380efbf'
+          PY
+          gh run download 48636246216 --name MinETRO-Items-Editor-v1 --dir package
+          cp package/downloads/MinETRO_Items_Editor_v1.zip .
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('MinETRO_Items_Editor_v1.zip') as z:
+              assert z.testzip() is None
+              assert 'MinETRO_Items_Editor.html' in z.namelist()
+              html=z.read('MinETRO_Items_Editor.html').decode('utf-8')
+              for item in ['blackrazid_lamp','blackrazid_flyashka','blackrazid_power','minetro-item-poses']:
+                  assert item in html
+          PY
+          sha256sum MinETRO_Items_Editor_v1.zip > MinETRO_Items_Editor_v1.sha256
+      - name: Publish separate offline editor only
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create minetro-items-editor-v1 --target 3f3c18028617bf4b7f0e1e01b68bbe10c380efbf --prerelease --title 'MinETRO Items Editor v1 — offline editor' --notes 'Separate offline item placement editor. Extract the ZIP, then open MinETRO_Items_Editor.html in Chrome/Edge/Firefox. Includes original flashlight, flask and dynamo charger. Adjust translation, rotation and scale; export TXT and send it to the developer. Schematic arm guides and approximate camera only, not in-game verification. Built and browser-tested by CI run 48636246216. No game, launcher update channel or PR changes.' MinETRO_Items_Editor_v1.zip MinETRO_Items_Editor_v1.sha256
