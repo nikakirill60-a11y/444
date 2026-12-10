@@ -68,5 +68,10 @@
       "sha256": "e6cb7883d7d069c402cd9ce1d633d3c063c39736dabb4cef1bdec90e46dbba0a"
     }
   ],
-  "zip_sha256": "14893a823c4ec96da42853f7dde92aa5fbc8074e0b39e5f1c2ae4be0c38f40f2"
+  "zip_sha256": "14893a823c4ec96da42853f7dde92aa5fbc8074e0b39e5f1c2ae4be0c38f40f2",
+  "source_commit": "3f3c18028617bf4b7f0e1e01b68bbe10c380efbf",
+  "ci_run": "https://github.com/nikakirill60-a11y/444/actions/runs/48636246216",
+  "ci_result": "success",
+  "github_release_published": false,
+  "delivery": "ZIP attached in Arena; CI artifact also available. Direct release asset upload failed."
 }
