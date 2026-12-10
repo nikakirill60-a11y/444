@@ -1,0 +1,72 @@
+{
+  "scope": "Offline item placement editor v1, no game/launcher changes",
+  "items": [
+    "minetro:blackrazid_lamp",
+    "minetro:blackrazid_flyashka",
+    "minetro:blackrazid_power"
+  ],
+  "unit_tests": 4,
+  "offline_browser_smoke": "PASS: 3 models, TXT export/import, invalid TXT, camera modes, narrow layout, no HTTP requests; Chromium software WebGL",
+  "in_game_verified": false,
+  "arms": "schematic guides; third person is reference only",
+  "pr_opened": false,
+  "sources": [
+    {
+      "path": "src/main/resources/assets/metroport/blackrazid_gadget_meshes.json",
+      "sha256": "d71fab2c7db5a58467d0c4317dcbb6e769e84e66ed514f15f05a449603a27b1c"
+    },
+    {
+      "path": "src/main/resources/assets/metroport/models/blackrazid/gadgets/dynamo.obj.gz",
+      "sha256": "c17dc1d639df8813f5c558c49683ef47cb72b610d261d8dc4a17cf36457e5de9"
+    },
+    {
+      "path": "src/main/resources/assets/metroport/models/blackrazid/gadgets/flashlight.obj.gz",
+      "sha256": "c061ee37b41bc7476b3c14d5706066720c41bb16733d7733f07b4f6a703df01f"
+    },
+    {
+      "path": "src/main/resources/assets/metroport/models/blackrazid/gadgets/flyashka.obj.gz",
+      "sha256": "3ef87291f622bb0726e7a7e115fef6f7145bd7a656437ef1541f50f77f0c7ed9"
+    },
+    {
+      "path": "src/main/resources/assets/metroport/models/blackrazid/gadgets/meh.obj.gz",
+      "sha256": "3b682c990d7f426f9bb7b38bc25a79426a768e0b23d5dc75fadce49fcb6f0b43"
+    },
+    {
+      "path": "src/main/resources/assets/metroport/models/blackrazid/gadgets/strelka.obj.gz",
+      "sha256": "32254ae17bdb236f36e9a015132bf697ab05431f25041c9f39508f8b7e0dcac7"
+    },
+    {
+      "path": "src/main/resources/assets/metroport/models/item/blackrazid_flyashka.json",
+      "sha256": "3ed89c779cc14fff8b4cfa0140f4cdf0c9a3e8d6157e36a49e42a254c5723bf6"
+    },
+    {
+      "path": "src/main/resources/assets/metroport/models/item/blackrazid_lamp.json",
+      "sha256": "2289be7354d4868f5c9cd9e83dd1474472a0c4345b17c659217a2a53160d66a1"
+    },
+    {
+      "path": "src/main/resources/assets/metroport/models/item/blackrazid_power.json",
+      "sha256": "5055f68ea34d2ece799a94e4cf09cd730cfffbdb95afa549c017cfb76756650b"
+    },
+    {
+      "path": "src/main/resources/assets/metroport/textures/blackrazid/gadgets/clock.png",
+      "sha256": "cf3ffded48b1ebc247abc7973fca0104a226e10e85434599ae751aed0e0c0012"
+    },
+    {
+      "path": "src/main/resources/assets/metroport/textures/blackrazid/gadgets/flashlight_d.png",
+      "sha256": "8b995340bc9db74829732d8b8a40138418a6cb21991838a1165c4109ce3e2936"
+    },
+    {
+      "path": "src/main/resources/assets/metroport/textures/blackrazid/gadgets/veh_zuzik.2048.png",
+      "sha256": "cbf9fcf11c29a09f337f14d8ff3f845c27892f44e8d06b86e2f3f34ce644d867"
+    },
+    {
+      "path": "src/main/resources/assets/metroport/textures/blackrazid/gadgets/watch_icon.png",
+      "sha256": "1364cb6cff63d1d8a9026b9afd32a37fb3397e4e5c2b8bb8216b6283034297b2"
+    },
+    {
+      "path": "src/main/resources/assets/metroport/textures/blackrazid/gadgets/wpn_atach.2048.png",
+      "sha256": "e6cb7883d7d069c402cd9ce1d633d3c063c39736dabb4cef1bdec90e46dbba0a"
+    }
+  ],
+  "zip_sha256": "14893a823c4ec96da42853f7dde92aa5fbc8074e0b39e5f1c2ae4be0c38f40f2"
+}

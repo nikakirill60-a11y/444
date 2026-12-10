@@ -1,0 +1,31 @@
+name: Item pose editor tests
+on:
+  push:
+    branches: ['arena/dcab859f-444']
+    paths: ['tools/item-pose-editor/**', '.github/workflows/item-pose-editor.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  editor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix tools/item-pose-editor
+      - run: npm test --prefix tools/item-pose-editor
+      - run: npm run build --prefix tools/item-pose-editor
+      - run: npm install --prefix .cache/editor-browser playwright@1.65.1
+      - run: .cache/editor-browser/node_modules/.bin/playwright install --with-deps chromium
+      - run: node tools/item-pose-editor/browser-smoke.mjs
+        env:
+          PLAYWRIGHT_MODULE: ../../.cache/editor-browser/node_modules/playwright/index.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MinETRO-Items-Editor-v1
+          path: |
+            downloads/MinETRO_Items_Editor_v1.zip
+            artifacts/item-pose-editor/PREVIEW.png

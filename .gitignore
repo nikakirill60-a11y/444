@@ -22,3 +22,7 @@ google_drive/
 # Local content-addressed publisher output (private pack data, never source).
 /launcher/prepared/
 /launcher/publisher/prepared/
+
+# Offline editor build dependencies and packaged release (attached separately).
+node_modules/
+/downloads/MinETRO_Items_Editor_v1.zip
