@@ -22,12 +22,12 @@ jobs:
         run: GLSLANG_VALIDATOR="$PWD/.cache/validator/node_modules/glslang-validator-prebuilt-predownloaded/bin/glslangValidator.linux" python -m unittest discover -s tests -p test_metro_atmosphere.py -v
       - uses: actions/upload-artifact@v4
         with:
-          name: MinETRO-Atmosphere-v1
-          path: downloads/metro-atmosphere/
+          name: MinETRO-Atmosphere-v2
+          path: downloads/metro-atmosphere/v2/
       - name: Publish requested manual-install test packs
-        if: contains(github.event.head_commit.message, '[publish-atmosphere-v1]')
+        if: contains(github.event.head_commit.message, '[publish-atmosphere-v2]')
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create minetro-atmosphere-v1 --target "$GITHUB_SHA" --prerelease --title 'MinETRO Atmosphere v1 — Lite / Normal / Ultra' --notes 'Original OptiFine 1.12.2 atmosphere shader packs inspired by the cold palette of Metro Exodus; no Metro assets used. Manual installation only: copy ONE profile ZIP into shaderpacks, do not extract. Requires compatible OptiFine (target HD U G5, not bundled). Lite: grading/haze/vignette. Normal: screen-space AO and bloom. Ultra: higher sample counts plus optional grain. Not RTX, no new dynamic shadows or GI. GLSL compile/link and package checks passed; NOT tested inside Minecraft or on user hardware. No FPS guarantees. All_v1.zip is a bundle: extract it first, then install a profile ZIP. No launcher auto-update changes.' downloads/metro-atmosphere/*.zip downloads/metro-atmosphere/SHA256SUMS.json
+          gh release create minetro-atmosphere-v2 --target "$GITHUB_SHA" --prerelease --title 'MinETRO Atmosphere v2 — Lite / Normal / Ultra' --notes 'Original OptiFine 1.12.2 atmosphere packs, v2. Lite: cold grading, haze, shadow-detail lift, vignette and static anti-banding dither. Normal adds controllable screen-space AO, bloom, gentle sharpening and screen-space sun shafts. Ultra increases AO/bloom/shaft sample counts and adds optional grain. Sun shafts are disabled at night, underwater and in Nether/End; no offscreen information is available. Russian/English settings. Manual shaderpacks installation only; extract the All_v2 bundle first, not individual profile ZIPs. Requires compatible OptiFine (target HD U G5, not bundled). No Metro assets. Not RTX: no new dynamic shadows, GI or true volumetric lighting. All 27 default/min/max GLSL variant compile/link checks passed, plus package and preprocessing tests. NOT tested inside Minecraft or on user hardware. No FPS guarantee. Existing v1 stays available, no launcher auto-update or PR.' downloads/metro-atmosphere/v2/*.zip downloads/metro-atmosphere/v2/SHA256SUMS.json

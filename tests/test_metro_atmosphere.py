@@ -31,13 +31,20 @@ class AtmosphereTest(unittest.TestCase):
                 self.assertTrue(text.startswith('#version 120\n'))
                 self.assertIn(f'#define QUALITY {quality}\n', text)
                 self.assertNotIn('@QUALITY@', text)
+                self.assertNotIn('@OVERWORLD@', text)
+                for dimension in ('world-1', 'world1'):
+                    self.assertIn('#define OVERWORLD 0', z.read(f'shaders/{dimension}/final.fsh').decode())
+                self.assertIn('#define OVERWORLD 1', text)
+                for language in ('ru_ru', 'en_us'):
+                    self.assertIn('option.EXPOSURE=', z.read(f'shaders/lang/{language}.lang').decode())
                 self.assertNotIn('shadowtex', text)
                 options = z.read('shaders/shaders.properties').decode()
-                self.assertEqual('BLOOM_STRENGTH' in options, quality > 0)
+                for effect in ('BLOOM_STRENGTH', 'SUN_SHAFTS', 'SHARPNESS', 'AO_STRENGTH'):
+                    self.assertEqual(effect in options, quality > 0)
                 self.assertEqual('GRAIN' in options, quality == 2)
 
     def test_repeatable_bundle(self):
-        bundle = builder.OUT / 'MinETRO_Atmosphere_All_v1.zip'
+        bundle = builder.OUT / 'MinETRO_Atmosphere_All_v2.zip'
         before = bundle.read_bytes()
         builder.build()
         self.assertEqual(before, bundle.read_bytes())
@@ -52,16 +59,32 @@ class AtmosphereTest(unittest.TestCase):
                 vertex = Path(td) / 'final.vert'
                 fragment = Path(td) / 'final.frag'
                 vertex.write_bytes(z.read('shaders/final.vsh'))
-                original = z.read('shaders/final.fsh').decode()
-                for mode in ('default', 'min', 'max'):
-                    def replace(match):
-                        values = match.group(3).split()
-                        value = values[0 if mode == 'min' else -1]
-                        return f'#define {match.group(1)} {value} // [{match.group(3)}]'
-                    source = original if mode == 'default' else re.sub(r'^#define (\w+) ([\d.]+) // \[([^\]]+)\]', replace, original, flags=re.M)
-                    fragment.write_text(source)
-                    result = subprocess.run([os.environ['GLSLANG_VALIDATOR'], '-l', str(vertex), str(fragment)], capture_output=True, text=True)
-                    self.assertEqual(result.returncode, 0, f'{path.name} {mode}\n{result.stdout}\n{result.stderr}')
+                for shader in ('shaders/final.fsh', 'shaders/world-1/final.fsh', 'shaders/world1/final.fsh'):
+                    original = z.read(shader).decode()
+                    for mode in ('default', 'min', 'max'):
+                        def replace(match):
+                            values = match.group(3).split()
+                            value = values[0 if mode == 'min' else -1]
+                            return f'#define {match.group(1)} {value} // [{match.group(3)}]'
+                        source = original if mode == 'default' else re.sub(r'^#define (\w+) ([\d.]+) // \[([^\]]+)\]', replace, original, flags=re.M)
+                        fragment.write_text(source)
+                        result = subprocess.run([os.environ['GLSLANG_VALIDATOR'], '-l', str(vertex), str(fragment)], capture_output=True, text=True)
+                        self.assertEqual(result.returncode, 0, f'{path.name} {mode}\n{result.stdout}\n{result.stderr}')
+
+
+    @unittest.skipUnless(os.environ.get('GLSLANG_VALIDATOR'), 'Set GLSLANG_VALIDATOR for preprocessing')
+    def test_lite_and_dimensions_remove_expensive_features(self):
+        for quality, path in enumerate(self.paths):
+            with zipfile.ZipFile(path) as z, tempfile.TemporaryDirectory() as td:
+                fragment = Path(td) / 'final.frag'
+                for shader in ('shaders/final.fsh', 'shaders/world-1/final.fsh', 'shaders/world1/final.fsh'):
+                    fragment.write_bytes(z.read(shader))
+                    result = subprocess.run([os.environ['GLSLANG_VALIDATOR'], '-E', str(fragment)], capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual('float ray =' in result.stdout, quality > 0 and shader == 'shaders/final.fsh')
+                    self.assertEqual('vec3 bloom =' in result.stdout, quality > 0)
+                    self.assertEqual('float occ =' in result.stdout, quality > 0)
+                    self.assertEqual('float noise =' in result.stdout, quality == 2)
 
 if __name__ == '__main__':
     unittest.main()
