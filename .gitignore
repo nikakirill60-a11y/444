@@ -26,3 +26,6 @@ google_drive/
 # Offline editor build dependencies and packaged release (attached separately).
 node_modules/
 /downloads/MinETRO_Items_Editor_v1.zip
+
+# Reproducible standalone shaderpack builds (published as separate downloads).
+/downloads/metro-atmosphere/

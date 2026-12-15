@@ -1,0 +1,33 @@
+name: Test and publish Metro atmosphere shaders
+on:
+  push:
+    branches: ['arena/dcab859f-444']
+    paths: ['tools/metro-atmosphere/**', 'tests/test_metro_atmosphere.py', '.github/workflows/metro-atmosphere.yml']
+permissions:
+  contents: write
+jobs:
+  shaders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install standalone GLSL validator
+        run: |
+          npm install --prefix .cache/validator glslang-validator-prebuilt-predownloaded@0.0.2 --ignore-scripts --no-audit --no-fund
+          chmod +x .cache/validator/node_modules/glslang-validator-prebuilt-predownloaded/bin/glslangValidator.linux
+      - name: Validate reproducible ZIPs and GLSL 1.20 (all profiles and option extremes)
+        run: GLSLANG_VALIDATOR="$PWD/.cache/validator/node_modules/glslang-validator-prebuilt-predownloaded/bin/glslangValidator.linux" python -m unittest discover -s tests -p test_metro_atmosphere.py -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MinETRO-Atmosphere-v1
+          path: downloads/metro-atmosphere/
+      - name: Publish requested manual-install test packs
+        if: contains(github.event.head_commit.message, '[publish-atmosphere-v1]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create minetro-atmosphere-v1 --target "$GITHUB_SHA" --prerelease --title 'MinETRO Atmosphere v1 — Lite / Normal / Ultra' --notes 'Original OptiFine 1.12.2 atmosphere shader packs inspired by the cold palette of Metro Exodus; no Metro assets used. Manual installation only: copy ONE profile ZIP into shaderpacks, do not extract. Requires compatible OptiFine (target HD U G5, not bundled). Lite: grading/haze/vignette. Normal: screen-space AO and bloom. Ultra: higher sample counts plus optional grain. Not RTX, no new dynamic shadows or GI. GLSL compile/link and package checks passed; NOT tested inside Minecraft or on user hardware. No FPS guarantees. All_v1.zip is a bundle: extract it first, then install a profile ZIP. No launcher auto-update changes.' downloads/metro-atmosphere/*.zip downloads/metro-atmosphere/SHA256SUMS.json
